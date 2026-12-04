@@ -1,78 +1,132 @@
-import streamlit as st
-import pickle
-import pandas as pd
-import numpy as np
-import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
-import os
+from html import escape
 from pathlib import Path
 
-TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "")
-TMDB_FALLBACK_POSTER = "https://via.placeholder.com/500x750?text=Poster+Not+Available"
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
+import streamlit as st
 
-# Loading save modules
+from model_data import load_model
+from posters import fetch_poster
+from recommendations import recommend_movies
+
+
 @st.cache_resource
-def load_model():
-    models_dir = PROJECT_ROOT / "models"
-    movies = pickle.load((models_dir / "movies.pkl").open("rb"))
-    similarity = pickle.load((models_dir / "similarity_matrix.pkl").open("rb"))
-    movie_indices = pickle.load((models_dir / "movie_indices.pkl").open("rb"))
-    return movies, similarity, movie_indices
+def load_app_model():
+    return load_model()
 
-movies, similarity, movie_indices = load_model()
 
-session = requests.Session()
-retry_strategy = Retry(total=3, backoff_factor=0.5, status_forcelist=[429, 500, 502, 503, 504])
-adapter = HTTPAdapter(max_retries=retry_strategy)
-session.mount("https://", adapter)
+st.set_page_config(
+    page_title="Movie Recommendation System",
+    page_icon=":material/movie:",
+    layout="wide",
+)
 
-# define function to fetch movie poster from API
-def fetch_poster(movie_id):
-    url = f"https://api.themoviedb.org/3/movie/{movie_id}?api_key={TMDB_API_KEY}"
-    try:
-        response = session.get(url, timeout=10)
-        response.raise_for_status()
-        data = response.json()
-        poster_path = data.get("poster_path")
-        if poster_path:
-            return "https://image.tmdb.org/t/p/w500" + poster_path
-    except requests.RequestException:
-        pass
-    return TMDB_FALLBACK_POSTER
+styles = Path(__file__).with_name("styles.css").read_text(encoding="utf-8")
+st.markdown(f"<style>{styles}</style>", unsafe_allow_html=True)
 
-# recommendation function
-def recommend(movie):
-    index = movie_indices[movie]
-    distances = similarity[index]
-    movies_list = sorted(list(enumerate(distances)), reverse=True, key=lambda x: x[1])[1:6]
-     
-    recommended_movies = []
-    recommended_posters = []
+movies, similarity, movie_indices = load_app_model()
 
-    for i in movies_list:
-        movie_id = movies.iloc[i[0]].movie_id
-        recommended_movies.append(movies.iloc[i[0]].title)
-        recommended_posters.append(fetch_poster(movie_id))
+st.markdown(
+    """
+    <div class="brand-line">
+        <span class="brand-mark"></span>
+        <span class="brand-name">FRAME<span class="brand-accent">/</span>FIND</span>
+        <span class="brand-divider"></span>
+        <span class="brand-note">YOUR PERSONAL MOVIE GUIDE</span>
+    </div>
+    <section class="hero">
+        <p class="hero-kicker">A better kind of movie night</p>
+        <h1>Find your next<br><span class="hero-accent">favorite story.</span></h1>
+        <p class="hero-copy">
+            Pick a film you love. We’ll find five more worth staying in for.
+        </p>
+    </section>
+    """,
+    unsafe_allow_html=True,
+)
 
-    return recommended_movies, recommended_posters
+with st.container(border=True):
+    st.markdown(
+        '<p class="picker-kicker">01 &nbsp; / &nbsp; START WITH A MOVIE</p>',
+        unsafe_allow_html=True,
+    )
+    with st.form("movie_picker", border=False):
+        selected_movie = st.selectbox(
+            "Choose a movie",
+            options=movies["title"].tolist(),
+            index=None,
+            placeholder="Search thousands of movies...",
+            label_visibility="collapsed",
+        )
+        submitted = st.form_submit_button(
+            "Find my next watch",
+            type="primary",
+            icon=":material/auto_awesome:",
+            width="stretch",
+        )
+    st.caption(f"Explore {len(movies):,} movies · Get 5 hand-picked recommendations")
 
-# streamlit UI
-st.set_page_config(page_title="Movie Recommendation System", page_icon=":clapper:", layout="wide")
-st.title("Movie Recommendation System")
-st.markdown("This is a simple movie recommendation system that recommends movies based on the movie you select.")
+if submitted and selected_movie is None:
+    st.warning("Choose a movie first to get your recommendations.")
+elif submitted:
+    with st.spinner("Finding stories with the same kind of magic..."):
+        recommendations = recommend_movies(
+            selected_movie,
+            movies,
+            similarity,
+            movie_indices,
+        )
+        recommendation_cards = [
+            {"title": title, "poster": fetch_poster(movie_id)}
+            for title, movie_id in recommendations
+        ]
+    st.session_state["recommendation_source"] = selected_movie
+    st.session_state["recommendation_cards"] = recommendation_cards
 
-# get movie list from dropdown
-movie_list = movies['title'].values
+if "recommendation_cards" in st.session_state:
+    heading, count = st.columns([4, 1], vertical_alignment="center")
+    with heading:
+        st.markdown(
+            '<p class="results-kicker">YOUR PERSONAL LINEUP</p>'
+            '<h2 class="results-title">Made for your next movie night.</h2>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(
+            "Inspired by "
+            f"<strong>{escape(st.session_state['recommendation_source'])}</strong>",
+            unsafe_allow_html=True,
+        )
+    with count:
+        st.markdown(
+            f'<div class="results-count">{len(st.session_state["recommendation_cards"])} '
+            "CURATED PICKS</div>",
+            unsafe_allow_html=True,
+        )
 
-# representing the name and poster of the recommended movies
-selected_movie = st.selectbox('Select a movie:', movie_list)
-if st.button('Recommend'):
-    recommended_movies, recommended_posters = recommend(selected_movie)
-    st.subheader("Recommended Movies:")
-    cols = st.columns(len(recommended_movies))
-    for col, movie, poster in zip(cols, recommended_movies, recommended_posters):
-        with col:
-            st.image(poster, use_container_width=True)
-            st.caption(movie)
+    cards = st.session_state["recommendation_cards"]
+    for row_start in range(0, len(cards), 3):
+        row_cards = cards[row_start : row_start + 3]
+        columns = st.columns(len(row_cards), gap="medium")
+        for rank, (column, card) in enumerate(
+            zip(columns, row_cards),
+            start=row_start + 1,
+        ):
+            with column:
+                with st.container(border=True, height="stretch"):
+                    st.markdown(
+                        f'<p class="movie-rank">MATCH &nbsp; {rank:02d}</p>',
+                        unsafe_allow_html=True,
+                    )
+                    st.image(card["poster"], width="stretch")
+                    st.markdown(
+                        f'<p class="movie-title">{escape(card["title"])}</p>',
+                        unsafe_allow_html=True,
+                    )
+else:
+    with st.container(border=True):
+        st.markdown(
+            '<div class="empty-state">'
+            '<span class="empty-icon">✦</span>'
+            "<strong>Your next favorite is waiting.</strong>"
+            "<span>Choose a movie above and your personalized lineup will appear here.</span>"
+            "</div>",
+            unsafe_allow_html=True,
+        )

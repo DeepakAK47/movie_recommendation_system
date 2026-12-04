@@ -1,0 +1,222 @@
+:root {
+    color-scheme: dark;
+}
+
+.stApp {
+    color: #f5f2ed;
+    background:
+        radial-gradient(ellipse at 78% 0%, rgba(135, 44, 37, 0.19), transparent 38%),
+        radial-gradient(ellipse at 8% 30%, rgba(52, 48, 65, 0.17), transparent 34%),
+        #0b0c0f;
+}
+
+[data-testid="stHeader"] {
+    background: transparent;
+}
+
+.block-container {
+    max-width: 1460px;
+    padding: 2rem clamp(1.25rem, 4vw, 3.75rem) 4rem;
+}
+
+.brand-line {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: #a7a5a2;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.17em;
+}
+
+.brand-mark {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: #fa7658;
+    box-shadow: 0 0 18px rgba(250, 118, 88, 0.7);
+}
+
+.brand-name {
+    color: #f6f1e9;
+    font-size: 0.83rem;
+    letter-spacing: 0.13em;
+}
+
+.brand-accent {
+    color: #fb7958;
+}
+
+.brand-divider {
+    width: 1px;
+    height: 0.9rem;
+    margin: 0 0.25rem;
+    background: #3a3b40;
+}
+
+.brand-note {
+    color: #77777e;
+}
+
+.hero {
+    max-width: 780px;
+    padding: clamp(2.5rem, 7vw, 5.2rem) 0 2.4rem;
+}
+
+.hero-kicker,
+.picker-kicker,
+.results-kicker,
+.movie-rank {
+    margin: 0;
+    color: #fb8a6c;
+    font-size: 0.7rem;
+    font-weight: 750;
+    letter-spacing: 0.16em;
+}
+
+.hero h1 {
+    margin: 0.85rem 0 1rem;
+    color: #f7f3ed !important;
+    font-size: clamp(3rem, 7.5vw, 6.1rem);
+    font-weight: 800;
+    letter-spacing: -0.065em;
+    line-height: 0.98;
+}
+
+.hero h1 .hero-accent {
+    color: #fb7958 !important;
+}
+
+.hero-copy {
+    max-width: 36rem;
+    margin: 0;
+    color: #a5a3a0;
+    font-size: clamp(1rem, 1.6vw, 1.18rem);
+    line-height: 1.7;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    border-color: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 20px !important;
+    background: linear-gradient(145deg, rgba(28, 29, 34, 0.9), rgba(17, 18, 22, 0.86));
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    border-color: rgba(251, 121, 88, 0.38) !important;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+}
+
+.picker-kicker {
+    margin: 0 0 0.9rem;
+}
+
+[data-testid="stSelectbox"] [data-baseweb="select"] > div {
+    min-height: 3.25rem;
+    border-color: rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    background: #111216;
+}
+
+[data-testid="stBaseButton-primaryFormSubmit"] {
+    min-height: 3.1rem;
+    border: 0;
+    border-radius: 12px;
+    color: #1b1110;
+    background: linear-gradient(100deg, #ff9872, #f36a50);
+    font-weight: 750;
+    transition: filter 160ms ease, transform 160ms ease;
+}
+
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+[data-testid="stCaptionContainer"] {
+    color: #85848b;
+}
+
+.results-kicker {
+    margin: 2.7rem 0 0.45rem;
+}
+
+.results-title {
+    margin: 0 0 0.35rem;
+    color: #f5f2ed;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    letter-spacing: -0.035em;
+}
+
+.results-count {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid rgba(251, 121, 88, 0.28);
+    border-radius: 999px;
+    color: #ff9a7f;
+    font-size: 0.65rem;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.movie-rank {
+    margin: 0 0 0.75rem;
+    color: #9b9693;
+    font-size: 0.63rem;
+}
+
+[data-testid="stImage"] img {
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    object-fit: cover;
+    background: #17181d;
+}
+
+.movie-title {
+    min-height: 3.2rem;
+    margin: 0.85rem 0 0;
+    color: #f5f2ed;
+    font-size: 0.98rem;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.empty-state {
+    display: flex;
+    min-height: 6rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 1rem;
+    color: #89878a;
+    text-align: center;
+}
+
+.empty-state strong {
+    color: #e7e1da;
+    font-size: 1rem;
+}
+
+.empty-icon {
+    color: #fb7958;
+    font-size: 1.4rem;
+}
+
+@media (max-width: 700px) {
+    .block-container {
+        padding: 1.25rem 1rem 2.5rem;
+    }
+
+    .hero {
+        padding-top: 2.6rem;
+    }
+
+    .brand-note,
+    .brand-divider {
+        display: none;
+    }
+}

@@ -43,7 +43,12 @@ The exploratory work and preprocessing are recorded in [`notebooks/exploration.i
 ```text
 movie_recommendation_system/
 ├── app/
-│   └── app.py                    # Streamlit user interface and recommendation logic
+│   ├── app.py                    # Streamlit user interface
+│   ├── config.py                 # Project paths and TMDB configuration
+│   ├── model_data.py             # Loading saved model artifacts
+│   ├── posters.py                # TMDB poster API client
+│   ├── recommendations.py        # Movie recommendation logic
+│   └── styles.css                # Streamlit page styling
 ├── data/
 │   ├── movies.csv                # Movie metadata
 │   └── credits.csv              # Cast and crew metadata
@@ -54,6 +59,8 @@ movie_recommendation_system/
 ├── notebooks/
 │   ├── exploration.ipynb         # Data exploration and model preparation
 │   └── movies.pkl                # Notebook-generated data artifact
+├── tests/
+│   └── test_recommendations.py   # Recommendation logic tests
 ├── requirements.txt              # Python dependencies
 ├── procfile                      # Render start command
 └── setup.sh                      # Streamlit server configuration for deployment
@@ -92,7 +99,7 @@ python -m pip install -r requirements.txt
 
 ### 4. Configure poster requests (optional)
 
-The app reads the TMDB API key from the `TMDB_API_KEY` environment variable. Recommendations still work without the key, but poster requests will use the fallback image.
+The app reads the TMDB API key from the `TMDB_API_KEY` environment variable. A `.env` file is not loaded automatically. Recommendations still work without the key, but poster requests will use the fallback image.
 
 PowerShell:
 
