@@ -1,4 +1,4 @@
-from html import escape
+from html import escape # deal with special characters
 from pathlib import Path
 
 import streamlit as st
@@ -8,17 +8,18 @@ from posters import fetch_poster
 from recommendations import recommend_movies
 
 
-@st.cache_resource
+@st.cache_resource # save ram
 def load_app_model():
     return load_model()
 
-
+#========================tab section icon================
 st.set_page_config(
     page_title="Movie Recommendation System",
     page_icon=":material/movie:",
     layout="wide",
 )
 
+#=======================CSS code=========================
 styles = Path(__file__).with_name("styles.css").read_text(encoding="utf-8")
 st.markdown(f"<style>{styles}</style>", unsafe_allow_html=True)
 
@@ -45,7 +46,7 @@ st.markdown(
 
 with st.container(border=True):
     st.markdown(
-        '<p class="picker-kicker">01 &nbsp; / &nbsp; START WITH A MOVIE</p>',
+        '<p class="picker-kicker"> &nbsp;  &nbsp; START WITH A MOVIE</p>',
         unsafe_allow_html=True,
     )
     with st.form("movie_picker", border=False):
@@ -57,12 +58,11 @@ with st.container(border=True):
             label_visibility="collapsed",
         )
         submitted = st.form_submit_button(
-            "Find my next watch",
+            "Search",
             type="primary",
-            icon=":material/auto_awesome:",
             width="stretch",
         )
-    st.caption(f"Explore {len(movies):,} movies · Get 5 hand-picked recommendations")
+    st.caption(f"Explore {len(movies):,} movies · Get your favourite recommendations")
 
 if submitted and selected_movie is None:
     st.warning("Choose a movie first to get your recommendations.")

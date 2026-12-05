@@ -1,9 +1,13 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODELS_DIR = PROJECT_ROOT / "models"
+
+load_dotenv(PROJECT_ROOT / ".env")
 
 TMDB_API_KEY = os.environ.get("TMDB_API_KEY", "")
 TMDB_API_URL = "https://api.themoviedb.org/3/movie"
