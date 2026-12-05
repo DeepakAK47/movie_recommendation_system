@@ -99,9 +99,15 @@ python -m pip install -r requirements.txt
 
 ### 4. Configure poster requests (optional)
 
-The app reads the TMDB API key from the `TMDB_API_KEY` environment variable. A `.env` file is not loaded automatically. Recommendations still work without the key, but poster requests will use the fallback image.
+The app reads `TMDB_API_KEY` from a `.env` file in the project root or from the environment. A value set in the environment takes precedence over the `.env` file. For a local setup, create `.env` in the project root with:
 
-PowerShell:
+```text
+TMDB_API_KEY=your_tmdb_api_key
+```
+
+Recommendations still work without the key, but poster requests will use the fallback image.
+
+Alternatively, set the key in PowerShell before starting Streamlit:
 
 ```powershell
 $env:TMDB_API_KEY = "your_tmdb_api_key"
