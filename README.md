@@ -19,7 +19,8 @@ When a user clicks **Recommend**, the app:
 
 If a TMDB poster cannot be loaded, the app displays a placeholder image instead.
 Click any recommendation poster to retrieve its TMDB plot overview and ask Groq
-to generate a concise, spoiler-light summary.
+to generate a concise, spoiler-light summary. If TMDB has a YouTube trailer for
+the movie, the summary panel also includes a button to open it in a new tab.
 
 ## Project workflow
 

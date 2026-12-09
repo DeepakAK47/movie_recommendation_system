@@ -132,6 +132,62 @@ class TmdbOverviewTests(unittest.TestCase):
         self.assertIn(503, retry.status_forcelist)
         self.assertEqual(retry_after_reset.total, 2)
 
+    @patch.object(tmdb_details, "TMDB_API_KEY", "test-tmdb-key")
+    @patch.object(tmdb_details._session, "get")
+    def test_fetch_youtube_trailer_prefers_official_english_trailer(self, get):
+        response = Mock()
+        response.json.return_value = {
+            "results": [
+                {
+                    "site": "YouTube",
+                    "type": "Trailer",
+                    "key": "new-unofficial",
+                    "official": False,
+                    "iso_639_1": "en",
+                    "published_at": "2025-01-01T00:00:00.000Z",
+                },
+                {
+                    "site": "YouTube",
+                    "type": "Trailer",
+                    "key": "official-english",
+                    "official": True,
+                    "iso_639_1": "en",
+                    "published_at": "2020-01-01T00:00:00.000Z",
+                },
+                {
+                    "site": "YouTube",
+                    "type": "Teaser",
+                    "key": "teaser",
+                    "official": True,
+                    "iso_639_1": "en",
+                    "published_at": "2026-01-01T00:00:00.000Z",
+                },
+            ]
+        }
+        get.return_value = response
+
+        trailer_url = tmdb_details.fetch_youtube_trailer_url(123)
+
+        self.assertEqual(
+            trailer_url,
+            "https://www.youtube.com/watch?v=official-english",
+        )
+        self.assertTrue(get.call_args.args[0].endswith("/123/videos"))
+
+    @patch.object(tmdb_details, "TMDB_API_KEY", "test-tmdb-key")
+    @patch.object(tmdb_details._session, "get")
+    def test_fetch_youtube_trailer_returns_none_when_no_youtube_trailer_exists(self, get):
+        response = Mock()
+        response.json.return_value = {
+            "results": [
+                {"site": "Vimeo", "type": "Trailer", "key": "vimeo-trailer"},
+                {"site": "YouTube", "type": "Teaser", "key": "youtube-teaser"},
+            ]
+        }
+        get.return_value = response
+
+        self.assertIsNone(tmdb_details.fetch_youtube_trailer_url(123))
+
 
 if __name__ == "__main__":
     unittest.main()
