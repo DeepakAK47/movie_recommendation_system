@@ -18,6 +18,8 @@ When a user clicks **Recommend**, the app:
 6. Displays the recommended titles and posters in the Streamlit interface.
 
 If a TMDB poster cannot be loaded, the app displays a placeholder image instead.
+Click any recommendation poster to retrieve its TMDB plot overview and ask Groq
+to generate a concise, spoiler-light summary.
 
 ## Project workflow
 
@@ -97,26 +99,29 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Configure poster requests (optional)
-
-The app reads `TMDB_API_KEY` from a `.env` file in the project root or from the environment. A value set in the environment takes precedence over the `.env` file. For a local setup, create `.env` in the project root with:
+### 4. Configure movie posters and summaries
+The app reads `TMDB_API_KEY` and `GROQ_API_KEY` from a `.env` file in the project root or from the environment. A value set in the environment takes precedence over the `.env` file. For a local setup, create `.env` in the project root with:
 
 ```text
 TMDB_API_KEY=your_tmdb_api_key
+GROQ_API_KEY=your_groq_api_key
 ```
 
-Recommendations still work without the key, but poster requests will use the fallback image.
+Recommendations still work without API keys, but TMDB posters use the fallback
+image and AI summaries are unavailable unless both keys are configured.
 
 Alternatively, set the key in PowerShell before starting Streamlit:
 
 ```powershell
 $env:TMDB_API_KEY = "your_tmdb_api_key"
+$env:GROQ_API_KEY = "your_groq_api_key"
 ```
 
 macOS or Linux:
 
 ```bash
 export TMDB_API_KEY="your_tmdb_api_key"
+export GROQ_API_KEY="your_groq_api_key"
 ```
 
 Do not commit API keys or other secrets to the repository.
@@ -136,6 +141,7 @@ The project is configured for Render:
 - `procfile` starts Streamlit on the port supplied by Render and listens on all interfaces.
 - `setup.sh` writes the Streamlit server configuration used during deployment.
 - Add `TMDB_API_KEY` as a secret environment variable in the Render service settings if poster images are required.
+- Add `GROQ_API_KEY` as a secret environment variable in the Render service settings to enable AI movie summaries.
 
 The deployment start command is:
 

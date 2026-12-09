@@ -1,8 +1,12 @@
 from html import escape # deal with special characters
 from pathlib import Path
 
+import requests
 import streamlit as st
 
+from clickable_poster import clickable_poster
+from movie_summary import summarize_movie
+from tmdb_details import fetch_movie_overview
 from model_data import load_model
 from posters import fetch_poster
 from recommendations import recommend_movies
@@ -75,11 +79,18 @@ elif submitted:
             movie_indices,
         )
         recommendation_cards = [
-            {"title": title, "poster": fetch_poster(movie_id)}
+            {
+                "title": title,
+                "movie_id": movie_id,
+                "poster": fetch_poster(movie_id),
+            }
             for title, movie_id in recommendations
         ]
     st.session_state["recommendation_source"] = selected_movie
     st.session_state["recommendation_cards"] = recommendation_cards
+    st.session_state["movie_summary_id"] = None
+    st.session_state["movie_summary"] = None
+    st.session_state["movie_summary_error"] = None
 
 if "recommendation_cards" in st.session_state:
     heading, count = st.columns([4, 1], vertical_alignment="center")
@@ -102,6 +113,7 @@ if "recommendation_cards" in st.session_state:
         )
 
     cards = st.session_state["recommendation_cards"]
+    clicked_movie_id = None
     for row_start in range(0, len(cards), 3):
         row_cards = cards[row_start : row_start + 3]
         columns = st.columns(len(row_cards), gap="medium")
@@ -115,11 +127,55 @@ if "recommendation_cards" in st.session_state:
                         f'<p class="movie-rank">MATCH &nbsp; {rank:02d}</p>',
                         unsafe_allow_html=True,
                     )
-                    st.image(card["poster"], width="stretch")
+                    poster_result = clickable_poster(
+                        card["poster"],
+                        card["title"],
+                        card["movie_id"],
+                        key=f"movie-poster-{card['movie_id']}",
+                    )
+                    if poster_result.clicked is not None:
+                        clicked_movie_id = int(poster_result.clicked)
                     st.markdown(
                         f'<p class="movie-title">{escape(card["title"])}</p>',
                         unsafe_allow_html=True,
                     )
+
+    if clicked_movie_id is not None:
+        st.session_state["movie_summary_id"] = clicked_movie_id
+        st.session_state["movie_summary"] = None
+        st.session_state["movie_summary_error"] = None
+
+    summary_movie_id = st.session_state.get("movie_summary_id")
+    if summary_movie_id is not None:
+        summary_card = next(
+            (card for card in cards if card["movie_id"] == summary_movie_id),
+            None,
+        )
+        if summary_card is not None:
+            with st.container(border=True):
+                st.markdown(f"### {escape(summary_card['title'])}")
+                st.markdown("#### AI movie summary")
+                if (
+                    st.session_state.get("movie_summary") is None
+                    and st.session_state.get("movie_summary_error") is None
+                ):
+                    with st.spinner("Writing a spoiler-light summary..."):
+                        try:
+                            overview = fetch_movie_overview(summary_movie_id)
+                            st.session_state["movie_summary"] = summarize_movie(
+                                summary_card["title"],
+                                overview,
+                            )
+                        except (
+                            requests.RequestException,
+                            RuntimeError,
+                        ) as error:
+                            st.session_state["movie_summary_error"] = str(error)
+
+                if st.session_state.get("movie_summary_error"):
+                    st.error(st.session_state["movie_summary_error"])
+                elif st.session_state.get("movie_summary"):
+                    st.write(st.session_state["movie_summary"])
 else:
     with st.container(border=True):
         st.markdown(

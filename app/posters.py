@@ -1,8 +1,6 @@
 import logging
 
 import requests
-from requests.adapters import HTTPAdapter
-from urllib3.util.retry import Retry
 
 from config import (
     TMDB_API_KEY,
@@ -11,22 +9,11 @@ from config import (
     TMDB_IMAGE_BASE_URL,
 )
 
+from tmdb_http import create_tmdb_session
 
 logger = logging.getLogger(__name__)
 
-
-def _create_session() -> requests.Session:
-    retry_strategy = Retry(
-        total=3,
-        backoff_factor=0.5,
-        status_forcelist=[429, 500, 502, 503, 504],
-    )
-    session = requests.Session()
-    session.mount("https://", HTTPAdapter(max_retries=retry_strategy))
-    return session
-
-
-_session = _create_session()
+_session = create_tmdb_session()
 
 
 def fetch_poster(movie_id: int) -> str:
