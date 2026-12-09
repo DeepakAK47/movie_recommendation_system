@@ -6,7 +6,7 @@ import streamlit as st
 
 from clickable_poster import clickable_poster
 from movie_summary import summarize_movie
-from tmdb_details import fetch_movie_overview
+from tmdb_details import fetch_movie_overview, fetch_youtube_trailer_url
 from model_data import load_model
 from posters import fetch_poster
 from recommendations import recommend_movies
@@ -91,6 +91,9 @@ elif submitted:
     st.session_state["movie_summary_id"] = None
     st.session_state["movie_summary"] = None
     st.session_state["movie_summary_error"] = None
+    st.session_state["movie_trailer_url"] = None
+    st.session_state["movie_trailer_error"] = None
+    st.session_state["movie_trailer_loaded"] = False
 
 if "recommendation_cards" in st.session_state:
     heading, count = st.columns([4, 1], vertical_alignment="center")
@@ -144,6 +147,9 @@ if "recommendation_cards" in st.session_state:
         st.session_state["movie_summary_id"] = clicked_movie_id
         st.session_state["movie_summary"] = None
         st.session_state["movie_summary_error"] = None
+        st.session_state["movie_trailer_url"] = None
+        st.session_state["movie_trailer_error"] = None
+        st.session_state["movie_trailer_loaded"] = False
 
     summary_movie_id = st.session_state.get("movie_summary_id")
     if summary_movie_id is not None:
@@ -176,6 +182,32 @@ if "recommendation_cards" in st.session_state:
                     st.error(st.session_state["movie_summary_error"])
                 elif st.session_state.get("movie_summary"):
                     st.write(st.session_state["movie_summary"])
+
+                if not st.session_state.get("movie_trailer_loaded", False):
+                    with st.spinner("Finding a YouTube trailer..."):
+                        try:
+                            st.session_state["movie_trailer_url"] = (
+                                fetch_youtube_trailer_url(summary_movie_id)
+                            )
+                        except (
+                            requests.RequestException,
+                            RuntimeError,
+                        ) as error:
+                            st.session_state["movie_trailer_error"] = str(error)
+                        st.session_state["movie_trailer_loaded"] = True
+
+                trailer_url = st.session_state.get("movie_trailer_url")
+                trailer_error = st.session_state.get("movie_trailer_error")
+                if trailer_url:
+                    st.link_button(
+                        "Watch trailer on YouTube",
+                        trailer_url,
+                        icon=":material/smart_display:",
+                    )
+                elif trailer_error:
+                    st.warning(trailer_error)
+                else:
+                    st.info("No YouTube trailer is listed for this movie.")
 else:
     with st.container(border=True):
         st.markdown(
