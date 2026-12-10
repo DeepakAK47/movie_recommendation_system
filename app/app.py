@@ -160,7 +160,7 @@ if "recommendation_cards" in st.session_state:
         if summary_card is not None:
             with st.container(border=True):
                 st.markdown(f"### {escape(summary_card['title'])}")
-                st.markdown("#### AI movie summary")
+                st.markdown("#### movie summary")
                 if (
                     st.session_state.get("movie_summary") is None
                     and st.session_state.get("movie_summary_error") is None

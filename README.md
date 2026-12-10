@@ -1,26 +1,21 @@
 # Movie Recommendation System
 
-A content-based movie recommendation web app built with Python and Streamlit. Select a movie from the list and the app returns five movies with similar content, together with their posters.
+A content-based movie recommendation web app built with Python and Streamlit.
+Choose a movie to get five similar recommendations, browse their posters, and
+open a spoiler-light summary and trailer details.
 
 **Live application:** <https://movie-recommendation-system-4hvz.onrender.com/>
 
-## What this project does
+## Features
 
-The recommender uses information about each movie, such as its genres, keywords, cast, and crew, to measure how similar movies are to one another. The similarity calculation is performed before deployment and saved as model artifacts, so the Streamlit app can make recommendations quickly without retraining the model every time it starts.
-
-When a user clicks **Recommend**, the app:
-
-1. Finds the selected movie in the saved movie index.
-2. Reads its similarity scores.
-3. Sorts the movies by similarity.
-4. Removes the selected movie and keeps the five closest matches.
-5. Requests poster images from the TMDB API.
-6. Displays the recommended titles and posters in the Streamlit interface.
-
-If a TMDB poster cannot be loaded, the app displays a placeholder image instead.
-Click any recommendation poster to retrieve its TMDB plot overview and ask Groq
-to generate a concise, spoiler-light summary. If TMDB has a YouTube trailer for
-the movie, the summary panel also includes a button to open it in a new tab.
+- Recommends movies based on their genres, keywords, cast, crew, and overview.
+- Displays recommendation posters fetched from TMDB, with a fallback image if
+  one is unavailable.
+- Lets you click a recommendation poster to load its TMDB plot overview and
+  generate a concise, spoiler-light summary with Groq.
+- Shows a YouTube trailer link when TMDB lists a trailer for the movie.
+- Uses precomputed model artifacts so the app does not retrain the recommender
+  at startup.
 
 ## Project workflow
 
@@ -39,19 +34,25 @@ The recommendation model was prepared from the TMDB 5000 movie and credits datas
 11. Save the processed movie data, title index, and similarity matrix in `models/`.
 12. Load those saved artifacts in the Streamlit application.
 
-The exploratory work and preprocessing are recorded in [`notebooks/exploration.ipynb`](D:/AIML/projects/movie_recommendation_system/notebooks/exploration.ipynb).
+The exploratory work and preprocessing are recorded in
+[`notebooks/exploration.ipynb`](notebooks/exploration.ipynb).
 
 ## Repository structure
 
 ```text
 movie_recommendation_system/
 ├── app/
+│   ├── __init__.py               # Application package
 │   ├── app.py                    # Streamlit user interface
-│   ├── config.py                 # Project paths and TMDB configuration
+│   ├── clickable_poster.py       # Clickable poster component
+│   ├── config.py                 # Project paths and API configuration
 │   ├── model_data.py             # Loading saved model artifacts
+│   ├── movie_summary.py          # Groq movie-summary client
 │   ├── posters.py                # TMDB poster API client
 │   ├── recommendations.py        # Movie recommendation logic
-│   └── styles.css                # Streamlit page styling
+│   ├── styles.css                # Streamlit page styling
+│   ├── tmdb_details.py           # TMDB overview and trailer lookup
+│   └── tmdb_http.py              # TMDB HTTP session and retry settings
 ├── data/
 │   ├── movies.csv                # Movie metadata
 │   └── credits.csv              # Cast and crew metadata
@@ -60,9 +61,9 @@ movie_recommendation_system/
 │   ├── movies.pkl                # Processed movie metadata
 │   └── similarity_matrix.pkl     # Precomputed movie similarity scores
 ├── notebooks/
-│   ├── exploration.ipynb         # Data exploration and model preparation
-│   └── movies.pkl                # Notebook-generated data artifact
+│   └── exploration.ipynb         # Data exploration and model preparation
 ├── tests/
+│   ├── test_movie_summary.py     # Summary and TMDB client tests
 │   └── test_recommendations.py   # Recommendation logic tests
 ├── requirements.txt              # Python dependencies
 ├── procfile                      # Render start command
@@ -134,6 +135,14 @@ python -m streamlit run app/app.py
 ```
 
 Open the local URL shown in the terminal, usually <http://localhost:8501>.
+
+## Run the tests
+
+The test suite uses Python's built-in `unittest` runner:
+
+```powershell
+python -m unittest discover -s tests -v
+```
 
 ## Deployment
 

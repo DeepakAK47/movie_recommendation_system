@@ -83,3 +83,4 @@ def summarize_movie(title: str, overview: str) -> str:
     raise MovieSummaryError(
         "Groq did not return summary text. Please click the poster to try again."
     )
+
